@@ -1,1 +1,193 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#f5f0e7">
+  <meta name="description" content="Un pequeño anuncio.">
+  <title>Un pequeño anuncio</title>
+  <style>
+    :root {
+      --paper:#f5f0e7; --ink:#343e32; --olive:#53634a;
+      --muted:#6d7261; --line:#bcb8a9; --cream:#fffcf6;
+      --serif: Georgia, "Times New Roman", serif;
+      color-scheme:light;
+    }
+    * {box-sizing:border-box}
+    body {margin:0; color:var(--ink); background:var(--paper); font-family:Arial,sans-serif; -webkit-font-smoothing:antialiased;}
+    button {font:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent;}
+    button:focus-visible {outline:2px solid var(--olive);outline-offset:6px;}
+    .stage {min-height:100vh; min-height:100svh; display:grid;place-items:center; padding:max(24px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom)); position:relative; isolation:isolate;}
+    .stage::before {content:"";position:absolute;inset:12px;border:1px solid rgba(83,99,74,.24);pointer-events:none;z-index:-1;}
+    .screen {width:min(100%,480px); text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px; padding:24px 4px; animation:arrive .65s ease both;}
+    [hidden] {display:none!important;}
+    .kicker {text-transform:uppercase; font-size:10px; font-weight:600; letter-spacing:.28em; color:var(--muted); line-height:1.55; margin:0;}
+    h1,h2,p {margin:0;}
+    .headline {font-family:var(--serif);font-size:clamp(34px,9vw,54px);font-weight:400;line-height:1.08;letter-spacing:-.04em;text-wrap:balance;}
+    .detail {font-family:var(--serif);font-size:clamp(17px,4.7vw,21px);line-height:1.35;color:var(--muted);font-style:italic; text-wrap:balance;}
+    .rule {width:44px;height:1px;background:var(--line);}
+    .envelope-button {border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:12px 0 0;width:min(100%,304px);}
+    .envelope {width:100%;aspect-ratio:1.63;position:relative;perspective:700px;filter:drop-shadow(0 11px 11px rgba(62,50,24,.13));}
+    .envelope-back {position:absolute;inset:0;background:#c9c5b3;border:1px solid #b2ad9b;border-radius:4px;}
+    .letter {position:absolute;left:8%;right:8%;top:8%;bottom:8%;background:var(--cream);border:1px solid #d5c9b0;display:grid;place-content:center;font:italic 35px var(--serif);transition:transform .65s .22s ease;}
+    .envelope-front {position:absolute;inset:0;background:#ded7c3;clip-path:polygon(0 0,50% 53%,100% 0,100% 100%,0 100%);border-radius:4px;}
+    .fold {position:absolute;inset:0;background:#e8e0cd;clip-path:polygon(0 100%,50% 45%,100% 100%);}
+    .flap {position:absolute;inset:0;transform-origin:top;clip-path:polygon(0 0,100% 0,50% 65%);background:linear-gradient(180deg,#eee7d6,#d4cbb6);transition:transform .55s ease,opacity .55s;z-index:2;}
+    .seal {position:absolute;z-index:3;top:46%;left:50%;width:48px;height:48px;display:grid;place-content:center;transform:translate(-50%,-12%);background:#52634b;border:3px double #a3ad92;border-radius:50%;color:#fffdf6;font:italic 15px var(--serif);box-shadow:0 2px 3px #0002;transition:opacity .25s,transform .35s;}
+    .opening .flap {transform:rotateX(170deg);opacity:0;}
+    .opening .seal {opacity:0;transform:translate(-50%,-35%) scale(.75);}
+    .opening .letter {transform:translateY(-28%);}
+    .tap-label {text-transform:uppercase;letter-spacing:.18em;font-size:11px;font-weight:bold;border-bottom:1px solid var(--line);padding-bottom:7px;}
+    .pause {animation:tease 3.2s ease both;}
+    .final {gap:14px;}
+    .portrait {width:min(100%,340px);aspect-ratio:4/3;position:relative;overflow:hidden;padding:7px;background:var(--cream);transform:rotate(-1.5deg);box-shadow:0 8px 24px #423b2a1c;}
+    .portrait img {width:100%;height:100%;object-fit:cover;object-position:center;display:block;}
+    .announcement {font-family:var(--serif);font-size:clamp(32px,8.5vw,47px);font-style:italic;font-weight:400;line-height:1.1;letter-spacing:-.04em;}
+    .date {font-family:var(--serif);font-size:clamp(52px,15vw,86px);font-variant-numeric:lining-nums;letter-spacing:-.065em;font-weight:400;line-height:.96;white-space:nowrap;animation:dateIn 1s .13s ease both;}
+    .names {font-family:var(--serif);font-size:21px;}
+    .actions {display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;margin-top:8px;}
+    .quiet {background:transparent;border:0;border-bottom:1px solid var(--line);padding:8px 0;font-size:11px;color:var(--muted);line-height:1.2;}
+    .music {position:fixed;right:max(22px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));border:1px solid var(--line);border-radius:50%;background:var(--paper);width:44px;height:44px;display:grid;place-content:center;z-index:5;font-size:21px;}
+    .music:focus-visible {outline-offset:3px;}
+    .music-icon {font-family:Georgia,serif;}
+    @keyframes arrive {from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes tease {0%{opacity:0;transform:translateY(9px)}17%,84%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-5px)}}
+    @keyframes dateIn {from{opacity:0;transform:translateY(12px);letter-spacing:-.1em}to{opacity:1;transform:translateY(0);letter-spacing:-.065em}}
+    @media (max-height:700px) { .screen{gap:15px;padding-block:12px}.final{gap:10px}.portrait{width:min(90%,265px);aspect-ratio:4/3}.stage{padding-block:22px}.date{font-size:clamp(50px,13vw,73px)} }
+    @media (prefers-reduced-motion:reduce) {*,*::before,*::after{animation:none!important;transition:none!important;}}
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <section class="screen" id="intro" aria-labelledby="intro-title">
+      <p class="kicker" id="intro-kicker"></p>
+      <span class="rule" aria-hidden="true"></span>
+      <h1 class="headline" id="intro-title"></h1>
+      <button class="envelope-button" type="button" id="open" aria-label="Abrir el sobre">
+        <span class="envelope" aria-hidden="true">
+          <span class="envelope-back"></span><span class="letter" id="letter"></span><span class="envelope-front"></span><span class="fold"></span><span class="flap"></span><span class="seal" id="seal"></span>
+        </span>
+        <span class="tap-label">Toca para abrir</span>
+      </button>
+    </section>
+    <section class="screen pause" id="teaser" hidden aria-live="polite">
+      <span class="rule" aria-hidden="true"></span>
+      <h2 class="headline" id="teaser-title"></h2>
+      <p class="detail" id="teaser-detail"></p>
+    </section>
+    <section class="screen final" id="final" hidden aria-labelledby="announcement">
+      <div class="portrait" id="portrait" hidden><img id="photo" alt="Patri y Miguel"></div>
+      <h2 class="announcement" id="announcement" tabindex="-1"></h2>
+      <p class="date" id="date"></p>
+      <p class="kicker" id="date-full"></p>
+      <span class="rule" aria-hidden="true"></span>
+      <p class="names" id="names"></p>
+      <p class="detail" id="farewell"></p>
+      <div class="actions"><button type="button" class="quiet" id="replay">Volver a verlo</button></div>
+    </section>
+    <button class="music" type="button" id="music" aria-label="Activar música" aria-pressed="false" hidden><span class="music-icon" aria-hidden="true">♩</span></button>
+    <audio id="audio" preload="metadata"></audio>
+  </main>
+  <script>
+    /* ========= PERSONALIZA SOLO ESTE BLOQUE =========
+       1. Sube una imagen llamada foto.jpg junto al HTML (o cambia el nombre).
+       2. Sube un audio MP3 llamado cancion.mp3 (o cambia el nombre).
+       3. Modifica los textos entre comillas si lo deseas.
+       4. Si no quieres foto o música, deja el valor correspondiente como "".
+       No necesitas tocar el resto del código.
+    */
+    const CONFIG = {
+      iniciales: "P & M",
+      nombres: "Patri & Miguel",
+      entrada: "Tenemos algo que contaros.",
+      pista: "Id buscando un modelito…",
+      pista2: "Y reservando un sábado.",
+      anuncio: "¡Nos casamos!",
+      fecha: "06.05.28",
+      fechaCompleta: "Sábado, 6 de mayo de 2028",
+      despedida: "Contamos con vosotros.",
+      foto: "foto.jpg",
+      cancion: "cancion.mp3",
+      volumen: 0.65,
+      segundosDeSuspense: 3.2
+    };
+    /* ================================================ */
 
+    const $ = id => document.getElementById(id);
+    const audio = $("audio");
+    const music = $("music");
+    const photo = $("photo");
+    const motionReduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let audioAvailable = Boolean(CONFIG.cancion);
+    let started = false, timers = [], audioWanted = false;
+
+    const fields = {
+      "intro-kicker":CONFIG.iniciales, letter:CONFIG.iniciales, seal:CONFIG.iniciales.replace(/\s*&\s*/," "),
+      "intro-title":CONFIG.entrada,"teaser-title":CONFIG.pista,"teaser-detail":CONFIG.pista2,
+      announcement:CONFIG.anuncio,date:CONFIG.fecha,"date-full":CONFIG.fechaCompleta,names:CONFIG.nombres,farewell:CONFIG.despedida
+    };
+    Object.entries(fields).forEach(([id,value]) => { $(id).textContent = value; });
+    photo.alt = CONFIG.nombres;
+    if (CONFIG.foto) {
+      photo.addEventListener("load",()=>{$("portrait").hidden=false;});
+      photo.addEventListener("error",()=>{$("portrait").hidden=true;});
+      photo.src=CONFIG.foto;
+    }
+    function syncMusic(){
+      music.hidden = !started || !audioAvailable;
+      const playing = !audio.paused && !audio.ended;
+      music.setAttribute("aria-label", playing ? "Pausar música" : "Activar música");
+      music.setAttribute("aria-pressed", String(playing));
+      music.firstElementChild.textContent = playing ? "♫" : "♩";
+    }
+    if (CONFIG.cancion) {
+      audio.volume = Math.max(0,Math.min(1,CONFIG.volumen));
+      audio.addEventListener("error",()=>{audioAvailable=false;syncMusic();});
+      ["play","pause","ended"].forEach(event=>audio.addEventListener(event,syncMusic));
+      audio.src=CONFIG.cancion;
+    }
+    function playMusic() {
+      if (!audioAvailable) return;
+      audioWanted=true;
+      audio.play().catch(()=>{audioWanted=false;syncMusic();});
+    }
+    music.addEventListener("click",()=>{
+      if(audio.paused || audio.ended) playMusic();
+      else {audioWanted=false;audio.pause();}
+    });
+    function later(fn,ms){timers.push(setTimeout(fn,ms));}
+    function reveal(){
+      if(started) return;
+      started=true;
+      $("open").disabled=true;
+      playMusic(); // Se inicia con el gesto del usuario, también en móvil.
+      syncMusic();
+      $("open").classList.add("opening");
+      later(()=>{
+        $("intro").hidden=true;
+        $("teaser").hidden=false;
+        later(()=>{
+          $("teaser").hidden=true;
+          $("final").hidden=false;
+          $("announcement").focus({preventScroll:true});
+        },Math.max(0,Number(CONFIG.segundosDeSuspense)||0)*1000);
+      },motionReduced?0:1000);
+    }
+    $("open").addEventListener("click",reveal);
+    $("replay").addEventListener("click",()=>{
+      timers.forEach(clearTimeout); timers=[];
+      audioWanted=false;audio.pause();
+      try{audio.currentTime=0;}catch{}
+      started=false;
+      $("final").hidden=true;
+      $("teaser").hidden=true;
+      $("intro").hidden=false;
+      $("open").classList.remove("opening");
+      $("open").disabled=false;
+      syncMusic();
+      $("open").focus({preventScroll:true});
+    });
+  </script>
+</body>
+</html>
